@@ -1,10 +1,24 @@
 {
   "name": "handoff",
-  "version": "0.2.0",
-  "description": "At 250k tokens, offers Refresh: writes a handoff of the whole chat, shows the steps with progress bars, then copies it or starts a new chat with it. Logs every run to ~/.claude/handoffs/handoff.log and saves a draft first",
+  "version": "0.3.0",
+  "description": "When a chat gets long (250k tokens by default, a setting), offers Refresh: writes a handoff of the whole chat, saves it, then copies it or starts a new chat that reads it. /handoff runs it any time",
   "author": {
     "name": "Ben AI",
     "url": "https://www.benai.co"
   },
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "offer_at_tokens": {
+      "type": "number",
+      "title": "Offer a handoff at (tokens)",
+      "description": "The context size at which the Refresh offer appears above the prompt. 250000 by default. Chats compact on their own near 300000, so keep it below that.",
+      "default": 250000
+    },
+    "auto_offer": {
+      "type": "boolean",
+      "title": "Offer automatically",
+      "description": "Show the Refresh offer by itself when the chat reaches the size above. Off: only /handoff and /refresh start it.",
+      "default": true
+    }
+  }
 }
