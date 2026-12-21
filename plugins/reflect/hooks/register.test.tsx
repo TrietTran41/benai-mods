@@ -1,6 +1,10 @@
 import { expect, mock, test } from 'claude-code/testing'
 import type { TestBody } from 'claude-code/testing'
 
+// On Windows the engine hands $.fs a native path (C:\Users\test\x for /Users/test/x):
+// the stubs compare paths in one form, forward slashes, no drive letter.
+const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/)/, '')
+
 type On = Parameters<TestBody>[1]
 
 const OLD_CLAUDE = '# Global rules\n\n## Tool preference order\n\n1. Printing Press CLIs first.\n\n## Imported skills\n\n@~/dev/browser-harness/SKILL.md\n'
@@ -56,18 +60,19 @@ function mockAll(on: On, w: World) {
     if (w.switches !== undefined && p.endsWith('/.claude/mods/switches.json')) w.files[p] = w.switches
   }
   on('fs.exists', async ($, e) => {
-    const p = (e as { path: string }).path
+    const p = norm((e as { path: string }).path)
     seed(p)
     return { value: p in w.files } as never
   })
   on('fs.read', async ($, e) => {
-    const p = (e as { path: string }).path
+    const p = norm((e as { path: string }).path)
     seed(p)
     if (!(p in w.files)) throw new Error(`ENOENT ${p}`)
     return { value: w.files[p] } as never
   })
   on('fs.write', async ($, e) => {
-    const { path, text } = e as { path: string; text: string }
+    const { path: rawPath, text } = e as { path: string; text: string }
+    const path = norm(rawPath)
     w.files[path] = text
     return { value: undefined } as never
   })

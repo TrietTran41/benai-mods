@@ -1,5 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+// On Windows the engine hands $.fs a native path (C:\Users\test\x for /Users/test/x):
+// the stubs compare paths in one form, forward slashes, no drive letter.
+const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/)/, '')
+
 const BRIEF = `THE JOB
 Write a one-page summary of the Q3 churn numbers for Ben.
 
@@ -40,10 +44,11 @@ for (const surface of ['desktop', 'terminal'] as const) {
       store[key] = value
       return { value: undefined } as never
     })
-    on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in files }) as never)
-    on('fs.read', async ($, e) => ({ value: files[(e as { path: string }).path] ?? '' }) as never)
+    on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in files }) as never)
+    on('fs.read', async ($, e) => ({ value: files[norm((e as { path: string }).path)] ?? '' }) as never)
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
@@ -121,7 +126,7 @@ for (const surface of ['desktop', 'terminal'] as const) {
     let switches = ''
     let asks = 0
     const passed: string[] = []
-    const isSwitches = (e: unknown) => (e as { path: string }).path.endsWith('/.claude/mods/switches.json')
+    const isSwitches = (e: unknown) => norm((e as { path: string }).path).endsWith('/.claude/mods/switches.json')
     on('session.start', async ($, e) => ({ cwd: e.cwd }) as never)
     on('command.register', async () => ({ value: undefined }) as never)
     const clock = mock.clock(on, { now: 0 })
@@ -172,10 +177,11 @@ function rig(on: On, replies: string[], answers: Record<string, string | null>):
   on('command.register', async () => ({ value: undefined }) as never)
   on('store.get', async () => ({ value: undefined }) as never)
   on('store.set', async () => ({ value: undefined }) as never)
-  on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in r.files }) as never)
-  on('fs.read', async ($, e) => ({ value: r.files[(e as { path: string }).path] ?? '' }) as never)
+  on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in r.files }) as never)
+  on('fs.read', async ($, e) => ({ value: r.files[norm((e as { path: string }).path)] ?? '' }) as never)
   on('fs.write', async ($, e) => {
-    const { path, text } = e as { path: string; text: string }
+    const { path: rawPath, text } = e as { path: string; text: string }
+    const path = norm(rawPath)
     r.files[path] = text
     return { value: undefined } as never
   })

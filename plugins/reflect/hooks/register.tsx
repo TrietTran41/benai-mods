@@ -98,7 +98,18 @@ async function today($: EngineInterface) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
-function looksLikeCorrection(text: string) {
+// Only the person's own typed words: drops tagged blocks the app or a paste adds
+// (<system-reminder>, <pasted_content>, <side-sessions-event>, ...) and code fences.
+export function ownText(text: string) {
+  let t = text
+  const paired = /<([a-zA-Z][\w-]*)(\s[^>]*)?>[\s\S]*?<\/\1\s*>/g
+  for (let i = 0; i < 10 && paired.test(t); i++) t = t.replace(paired, ' ')
+  t = t.replace(/```[\s\S]*?(```|$)/g, ' ')
+  t = t.replace(/<\/?[a-zA-Z][\w-]*(\s[^>]*)?\/?>/g, ' ')
+  return t.replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim()
+}
+
+export function looksLikeCorrection(text: string) {
   const t = text.trim()
   if (!t || t.startsWith('/') || t.length > 1500) return false
   return HINTS.some(re => re.test(t))
@@ -350,7 +361,7 @@ export const register: Register = (on, options) => {
     turnDone = false
     pending = null
     const mine = gen
-    const text = e.text
+    const text = ownText(e.text)
     // A new prompt makes an unanswered offer stale.
     void (async () => {
       const b = await getBand($)

@@ -2,6 +2,10 @@ import { expect, mock, test } from 'claude-code/testing'
 
 import { BAR, FADE, mask, redact } from './mask'
 
+// On Windows the engine hands $.fs a native path (C:\Users\test\x for /Users/test/x):
+// the stubs compare paths in one form, forward slashes, no drive letter.
+const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/)/, '')
+
 const PRIVATE = 'Mail jane.doe@acme.com or call +44 7700 900123. The deal is $4,250.00 for 2026, we used 182k tokens.'
 // The same line with each private span drawn as a bar of its own length.
 const BARRED = `Mail ${BAR.repeat(17)} or call ${BAR.repeat(3)} ${BAR.repeat(4)} ${BAR.repeat(6)}. The deal is ${BAR.repeat(9)} for 2026, we used 182k tokens.`
@@ -164,7 +168,7 @@ for (const surface of ['desktop', 'terminal'] as const) {
     let switches = ''
     const statuses: (string | undefined)[] = []
     const seen: Record<string, unknown> = {}
-    const isSwitches = (e: unknown) => (e as { path: string }).path.endsWith('/.claude/mods/switches.json')
+    const isSwitches = (e: unknown) => norm((e as { path: string }).path).endsWith('/.claude/mods/switches.json')
     on('session.start', async ($, e) => ({ cwd: e.cwd }) as never)
     on('session.id', async () => ({ value: 'sid' }) as never)
     on('command.register', async () => ({ value: { command: 'screen-share' } }) as never)
