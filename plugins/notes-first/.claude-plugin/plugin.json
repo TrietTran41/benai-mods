@@ -1,0 +1,6 @@
+{
+  "name": "notes-first",
+  "version": "0.1.0",
+  "description": "Add-on to Handoff: when a chat gets long, a band offers to update your notes and memory first, before you move to a fresh chat",
+  "types": "./types/index.d.ts"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "explain-change",
+  "version": "0.1.0",
+  "description": "Type /explain to turn it on: each file edit Claude makes gets a short plain-words note under it saying what changed and why",
+  "types": "./types/index.d.ts"
+}
