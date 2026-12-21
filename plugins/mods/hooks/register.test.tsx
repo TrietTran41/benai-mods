@@ -1,5 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+// On Windows the engine hands $.fs a native path (C:\Users\test\x for /Users/test/x):
+// the stubs compare paths in one form, forward slashes, no drive letter.
+const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/)/, '')
+
 const props = { title: 'Mods', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } as never
 
 for (const surface of ['desktop', 'terminal'] as const) {
@@ -17,14 +21,15 @@ for (const surface of ['desktop', 'terminal'] as const) {
       return { value: { isPlaced: true } } as never
     })
     on('process.run', async () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
-    on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in files }) as never)
+    on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in files }) as never)
     on('fs.read', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       if (!(path in files)) throw new Error(`ENOENT ${path}`)
       return { value: files[path] } as never
     })
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
@@ -82,14 +87,15 @@ for (const surface of ['desktop', 'terminal'] as const) {
     on('command.register', async () => ({ value: undefined }) as never)
     mock.clock(on, { now: new Date(2026, 9, 15, 21, 0).getTime() })
     on('process.run', async () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
-    on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in files }) as never)
+    on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in files }) as never)
     on('fs.read', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       if (!(path in files)) throw new Error(`ENOENT ${path}`)
       return { value: files[path] } as never
     })
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
@@ -120,14 +126,15 @@ for (const surface of ['desktop', 'terminal'] as const) {
     on('command.register', async () => ({ value: undefined }) as never)
     mock.clock(on, { now: new Date(2026, 9, 15, 21, 0).getTime() })
     on('process.run', async () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
-    on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in files }) as never)
+    on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in files }) as never)
     on('fs.read', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       if (!(path in files)) throw new Error(`ENOENT ${path}`)
       return { value: files[path] } as never
     })
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
@@ -202,23 +209,24 @@ for (const surface of ['desktop', 'terminal'] as const) {
     on('ui.open', async () => ({ value: { isPlaced: true } }) as never)
     on('process.run', async () => ({ value: { exitCode: 0, stdout: '', stderr: '' } }) as never)
     on('fs.exists', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       return { value: path in files || onDisk(path) !== undefined } as never
     })
     on('fs.read', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       if (path in files) return { value: files[path] } as never
       const k = onDisk(path)
       if (k === undefined) throw new Error(`ENOENT ${path}`)
       return { value: disk[k] } as never
     })
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
     on('fs.list', async ($, e) => {
-      const path = ((e as { path?: string }).path ?? '').replace(/\/+$/, '')
+      const path = norm((e as { path?: string }).path ?? '').replace(/\/+$/, '')
       const dir = Object.keys(dirs).find(k => path.endsWith(k))
       if (dir) return { value: (dirs[dir] ?? []).map(name => ({ name, kind: 'dir', size: 0, mtimeMs: 0, isLink: false })) } as never
       const names = [...new Set(Object.keys(disk).filter(k => path.endsWith(k.slice(0, k.lastIndexOf('/')))).map(k => k.slice(k.lastIndexOf('/') + 1)))]
@@ -290,14 +298,15 @@ for (const s of setups) {
       ran.push(argv)
       return { value: { exitCode: 0, stdout: argv[0] === 'uname' ? s.uname : '', stderr: '' } } as never
     })
-    on('fs.exists', async ($, e) => ({ value: (e as { path: string }).path in files }) as never)
+    on('fs.exists', async ($, e) => ({ value: norm((e as { path: string }).path) in files }) as never)
     on('fs.read', async ($, e) => {
-      const path = (e as { path: string }).path
+      const path = norm((e as { path: string }).path)
       if (!(path in files)) throw new Error(`ENOENT ${path}`)
       return { value: files[path] } as never
     })
     on('fs.write', async ($, e) => {
-      const { path, text } = e as { path: string; text: string }
+      const { path: rawPath, text } = e as { path: string; text: string }
+      const path = norm(rawPath)
       files[path] = text
       return { value: undefined } as never
     })
@@ -310,7 +319,7 @@ for (const s of setups) {
     const v = await $.ui.mount({ plugin: 'mods', surface: 'terminal', component: 'Pane', requestId: 'mods', props })
     await v.press({ key: 'toggle-cache-clock' })
     // The test host is a Mac, where a D:/ path is read against the plugin folder; on Windows it is the D: drive.
-    const at = Object.keys(files).find(k => k === s.want || k.endsWith(`/${s.want}`)) ?? ''
+    const at = Object.keys(files).find(k => k === s.want || k === norm(s.want) || k.endsWith(`/${s.want}`)) ?? ''
     expect(JSON.parse(files[at] ?? '{}'), `switches.json at ${s.want}; written: ${Object.keys(files).join(', ')}`).toEqual({ 'cache-clock': false })
     expect(await v.find({ text: 'Cache Clock is off in every chat.' }), 'no error note').toBeDefined()
     if ('OS' in s.env) expect(ran.some(a => a[0] === 'mkdir'), 'no mkdir on Windows').toBe(false)

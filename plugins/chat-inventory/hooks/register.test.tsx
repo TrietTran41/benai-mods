@@ -1,5 +1,9 @@
 import { expect, mock, test } from 'claude-code/testing'
 
+// On Windows the engine hands $.fs a native path (C:\Users\test\x for /Users/test/x):
+// the stubs compare paths in one form, forward slashes, no drive letter.
+const norm = (p: string) => p.replace(/\\/g, '/').replace(/^[A-Za-z]:(?=\/)/, '')
+
 type On = Parameters<NonNullable<Parameters<typeof test>[2]>>[1]
 
 const MEMORY = [
@@ -40,10 +44,11 @@ function setup(on: On, files: Record<string, string>, opened: string[], runs: st
       },
     }) as never,
   )
-  on('fs.exists', async ($, e) => ({ value: disk((e as { path: string }).path) in files }) as never)
-  on('fs.read', async ($, e) => ({ value: files[disk((e as { path: string }).path)] ?? '' }) as never)
+  on('fs.exists', async ($, e) => ({ value: disk(norm((e as { path: string }).path)) in files }) as never)
+  on('fs.read', async ($, e) => ({ value: files[disk(norm((e as { path: string }).path))] ?? '' }) as never)
   on('fs.write', async ($, e) => {
-    const { path, text } = e as { path: string; text: string }
+    const { path: rawPath, text } = e as { path: string; text: string }
+    const path = norm(rawPath)
     files[disk(path)] = text
     return { value: undefined } as never
   })

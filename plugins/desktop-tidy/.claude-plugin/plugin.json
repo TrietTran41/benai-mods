@@ -1,0 +1,5 @@
+{
+  "name": "desktop-tidy",
+  "version": "0.1.0",
+  "description": "Stops Claude saving new files loose on the Desktop: they go in a Desktop subfolder instead"
+}

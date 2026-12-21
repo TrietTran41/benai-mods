@@ -97,11 +97,26 @@ const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length
 // The person's own prompt: typed at the box, or sent from their phone.
 const fromPerson = (e: PromptSubmitInput) => e.origin.kind === 'composer' || e.origin.kind === 'bridge'
 
+// Only the person's own typed words count. Text the app or a paste adds rides
+// along in tagged blocks (<system-reminder>, <pasted_content>, <side-sessions-event>,
+// <cross-session-message>, ...) or code fences; a short prompt carrying one of
+// those must not read as a brain dump.
+export const ownWords = (text: string) => {
+  let t = text
+  // Paired tags, innermost first, until none are left.
+  const paired = /<([a-zA-Z][\w-]*)(\s[^>]*)?>[\s\S]*?<\/\1\s*>/g
+  for (let i = 0; i < 10 && paired.test(t); i++) t = t.replace(paired, ' ')
+  t = t.replace(/```[\s\S]*?(```|$)/g, ' ')
+  t = t.replace(/<\/?[a-zA-Z][\w-]*(\s[^>]*)?\/?>/g, ' ')
+  t = t.replace(/\bhttps?:\/\/\S+/g, ' ')
+  return words(t)
+}
+
 export const isBrainDump = (text: string) => {
   const t = text.trim()
   if (t.startsWith('/')) return false
   if (t.includes('THE JOB')) return false
-  return words(t) >= MIN_WORDS
+  return ownWords(t) >= MIN_WORDS
 }
 
 // Holds the model to the house style even when it slips.
@@ -278,6 +293,7 @@ export const register: Register = on => {
     if (off) return next(e)
     if (!fromPerson(e) || !isBrainDump(e.text)) return next(e)
     if (!(await isOn($))) return next(e)
+    await log($, `offered: ${ownWords(e.text)} own words of ${words(e.text)} total, origin ${e.origin.kind}`)
 
     let answer = ''
     try {

@@ -3,13 +3,13 @@
   "owner": {
     "name": "Team mods"
   },
-  "description": "Nine Claude Code mods for everyday knowledge work: prompt shaping, a task bar, a cache clock, handoffs, saved rules, side panes, screen-share hiding, an edit replay and a /mods switchboard",
+  "description": "Twelve Claude Code mods for everyday knowledge work: prompt shaping, a task bar, a cache clock, handoffs, notes before a handoff, saved rules, side panes, screen-share hiding, an edit replay, plain-words edit notes, a tidy Desktop and a /mods switchboard",
   "plugins": [
     {
       "name": "brain-dump",
       "source": "./plugins/brain-dump",
       "description": "Offers to shape a long, loose prompt into a four-part brief (the job, the why, the guardrails, done means), asking up to three questions about real gaps first",
-      "version": "0.3.0"
+      "version": "0.3.1"
     },
     {
       "name": "cache-clock",
@@ -24,10 +24,22 @@
       "version": "0.3.0"
     },
     {
+      "name": "desktop-tidy",
+      "source": "./plugins/desktop-tidy",
+      "description": "Stops Claude saving new files loose on the Desktop: they go in a Desktop subfolder instead",
+      "version": "0.1.0"
+    },
+    {
+      "name": "explain-change",
+      "source": "./plugins/explain-change",
+      "description": "Type /explain to turn it on: each file edit Claude makes gets a short plain-words note under it saying what changed and why",
+      "version": "0.1.0"
+    },
+    {
       "name": "handoff",
       "source": "./plugins/handoff",
-      "description": "At 250k tokens, offers Refresh: writes a handoff of the whole chat, shows the steps with progress bars, then copies it or starts a new chat with it. Logs every run to ~/.claude/handoffs/handoff.log and saves a draft first",
-      "version": "0.2.0"
+      "description": "When a chat gets long (250k tokens by default, a setting), offers Refresh: writes a handoff of the whole chat, saves it, then copies it or starts a new chat that reads it. /handoff runs it any time",
+      "version": "0.3.0"
     },
     {
       "name": "helper-desk",
@@ -42,10 +54,16 @@
       "version": "0.4.0"
     },
     {
+      "name": "notes-first",
+      "source": "./plugins/notes-first",
+      "description": "Add-on to Handoff: when a chat gets long, a band offers to update your notes and memory first, before you move to a fresh chat",
+      "version": "0.1.0"
+    },
+    {
       "name": "reflect",
       "source": "./plugins/reflect",
       "description": "When you correct Claude, offers to save the fix as a lasting rule in CLAUDE.md or in a rules folder you choose",
-      "version": "0.2.0"
+      "version": "0.2.1"
     },
     {
       "name": "replay-theater",

@@ -2,30 +2,26 @@ export type StepStatus = 'wait' | 'run' | 'done' | 'fail'
 
 export type Step = {
   label: string
-  /** A short result on the right of the bar: "412 messages", "23 s". */
+  /** A short result after the label: "412 messages", "23 s". */
   detail: string
   status: StepStatus
-  /** 0 to 1. */
-  progress: number
 }
 
 export type Panel = {
-  /** offer: the Refresh row. working: the steps. ready: the buttons. failed: the error and Try again. */
-  phase: 'offer' | 'working' | 'ready' | 'failed'
+  /** offer: the Refresh row. waiting: queued until the turn ends. working: the steps. ready: the buttons. failed: the error and Try again. */
+  phase: 'offer' | 'waiting' | 'working' | 'ready' | 'failed'
   tokens: number
   steps: Step[]
-  /** Spinner frame, moved by the ticker while working. */
-  tick: number
-  /** Where the handoff is saved, with ~ for the home folder. */
+  /** Where the handoff is saved, absolute, forward slashes. */
   file: string
   words: number
   error: string
-  /** A line under the buttons: "Copied", "Starting the new chat", the pet's answer. */
+  /** A line under the buttons: "Copied", "Could not open the file". */
   note: string
 }
 
 declare module 'claude-code' {
   interface PluginState {
-    handoff: { panel: Panel | null }
+    handoff: { panel: Panel | null; tick: number }
   }
 }
